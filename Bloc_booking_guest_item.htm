@@ -1,0 +1,128 @@
+<div class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
+    style="font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:100%;">
+    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+
+        <tr>
+            <td
+                style="background-color:#F0E8DB;vertical-align:top;padding-top:18px;padding-right:18px;padding-bottom:12px;padding-left:18px;">
+                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+
+                    <tr>
+                        <td align="left" class="kl-text"
+                            style="font-size:0px;padding:0px;padding-top:0px;padding-right:0px;padding-bottom:0px;padding-left:0px;word-break:break-word;">
+                            <div
+                                style="font-family:'Fustat', Helvetica, Arial, sans-serif;font-size:14px;font-style:normal;font-weight:400;letter-spacing:0px;line-height:1.3;text-align:left;color:#151D24;">
+                                <p style="padding-bottom:0; text-align:center">
+                                    <span
+                                        style="color: rgb(21, 29, 36); font-size: 24px; font-family: Fustat, Helvetica, Arial, sans-serif; font-weight: 400; font-style: normal;"><strong>{%
+                                            if event.guests|length &gt; 1 %} YOUR ELECTRONIC TICKETS {% else %} YOUR
+                                            ELECTRONIC TICKET {% endif %} </strong> </span>
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+<div class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
+    style="font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:100%;">
+    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+
+        <tr>
+            <td style="vertical-align:top;padding-top:0px;padding-right:0px;padding-bottom:0px;padding-left:0px;">
+                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+
+                    <tr>
+                        <td
+                            style="color:#151D24;font-family:'Fustat', Helvetica, Arial, sans-serif;font-size:14px;line-height:1.3;">
+                            <div style="text-align: center; font-weight: bold;">
+                                See you {{
+                                event.arrivalDay|find_replace:"mon|Monday"|find_replace:"tue|Tuesday"|find_replace:"wed|Wednesday"|find_replace:"thu|Thursday"|find_replace:"fri|Friday"|find_replace:"sat|Saturday"|find_replace:"sun|Sunday"
+                                }}, {{ event.arrivalDate|format_date_string|date:'F d, o' }} at {{
+                                event.arrivalTime|default:'' }}</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>{% if event.advisories %}<div class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
+    style="font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:100%;">
+    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+
+        <tr>
+            <td style="vertical-align:top;padding-top:9px;padding-right:18px;padding-bottom:9px;padding-left:18px;">
+                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+
+                    <tr>
+                        <td align="left" class="kl-text"
+                            style="background:#374B41;font-size:0px;padding:0px;padding-top:12px;padding-right:24px;padding-bottom:12px;padding-left:24px;word-break:break-word;">
+                            <div
+                                style="font-family:'Fustat', Helvetica, Arial, sans-serif;font-size:14px;font-style:normal;font-weight:400;letter-spacing:0px;line-height:1.3;text-align:left;color:#151D24;">
+                                <div style="text-align: center; letter-spacing: 1px;">
+                                    <span style="color: rgb(240, 232, 219);"><strong>PLEASE BE ADVISED THAT {{
+                                            event.advisories|cut:"']"|cut:"['"|upper}}</strong></span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div> {% endif %}<div class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
+    style="font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:100%;">
+    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+
+        <tr>
+            <td style="vertical-align:top;padding-top:0px;padding-right:0px;padding-bottom:0px;padding-left:0px;">
+                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+
+                    <tr>
+                        <td
+                            style="color:#151D24;font-family:'Fustat', Helvetica, Arial, sans-serif;font-size:14px;line-height:1.3;">
+                            <div style="margin: 20px; border: 1px solid #151D24;">
+                                {% for guest in event.guests %}<table
+                                    style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+
+                                    <tr>
+                                        <!-- Colonne pour les informations de l'invité -->
+                                        <td style="width: 70%; vertical-align: middle; padding: 16px;">
+                                            <h3 style="margin-bottom: 0px;">
+                                                {{ guest.guestName }}</h3>
+                                            <ul style="font-size: 16px; margin: 0; padding: 20px;">
+                                                <li>
+                                                    {% for item in guest.items %}</li>
+                                                <li>
+                                                    {% catalog item.productId %}{{ catalog_item.title }}{% endcatalog %}
+                                                    {{ item.startTime|default:''|datetime_from_string }}{% if
+                                                    item.confirmationCode %}<ul style="margin-left: 5px;">
+                                                        <li style="font-size: 16px;">
+                                                            Code de confirmation : {{ item.confirmationCode }}</li>
+                                                    </ul> {% endif %}</li>
+                                                <li>
+                                                    {% endfor %}</li>
+                                            </ul>
+                                        </td><!-- Colonne pour le QR Code -->
+                                        <td
+                                            style="width: 30%; text-align: center; padding: 16px; vertical-align: middle;">
+                                            <!-- Lien cliquable pour l'image du QR Code --><a
+                                                href="{{ guest.qrCodeUrl }}" style="color:#151D24; text-decoration:none"
+                                                target="_blank"><img alt="QR Code for {{ guest.guestName }}"
+                                                    src="{{ guest.qrCodeUrl }}" width="150px"> </a>
+                                            <!-- Lien cliquable pour le code QR en texte --> <a
+                                                href="{{ guest.qrCodeUrl }}"
+                                                style="color:#151D24; text-decoration:underline; display:block; margin-top:10px; font-size:14px"
+                                                target="_blank"> {{ guest.qrCode }} </a>
+                                        </td>
+                                    </tr>
+                                </table> {% endfor %}</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>

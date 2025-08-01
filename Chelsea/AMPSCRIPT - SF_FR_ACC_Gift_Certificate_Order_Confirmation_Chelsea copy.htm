@@ -1,0 +1,21 @@
+%%[ IF NOT EMPTY(@shippingMethod) AND IndexOf(@shippingMethod, "Mail") > 0 THEN ]%%
+%%[ ENDIF ]%%
+%%[
+                                    IF NOT EMPTY(@GiftCertificateUrl) THEN
+                                      SET @giftCertificateRowset = BuildRowsetFromString(@GiftCertificateUrl, ",")
+                                      SET @rowCount = RowCount(@giftCertificateRowset)
+                                      IF @rowCount > 0 THEN
+                                        FOR @i = 1 TO @rowCount DO
+                                          SET @row = Row(@giftCertificateRowset, @i)
+                                          SET @url = Trim(Field(@row, 1))
+                                    ]%%
+                                    <li style="display: list-item; text-align: center; margin: 5px 0;">
+      <a href="%%=RedirectTo(@url)=%%" rel="noopener" style="color:#151D24; text-decoration:underline" target="_blank"><b>AFFICHER LE CH&Egrave;QUE-CADEAU</b></a>
+                                    </li>
+                                    %%[
+                                        NEXT @i
+                                      ENDIF
+                                    ENDIF
+                                    ]%%
+
+<a href="%%=RedirectTo(@InvoiceUrl)=%%" style="color:#151D24; text-decoration:none; display:inline-block; background:#F0E8DB; font-family:&quot;Fustat&quot;, Helvetica, Arial, sans-serif; font-size:16px; font-style:normal; font-weight:800; line-height:100%; letter-spacing:1px; margin:0; text-transform:none; padding:16px 40px 16px 40px; mso-padding-alt:0; border-radius:48px" target="_blank">VOIR LA FACTURE </a>

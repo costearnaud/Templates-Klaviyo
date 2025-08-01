@@ -1,0 +1,172 @@
+%%[
+    /* ============================================= */
+    /* ==   BLOC DE PRÉPARATION DES DONNÉES       == */
+    /* ============================================= */
+
+    /* --- Récupération des données d'entrée de la Journey --- */
+    VAR @bookingId, @invoiceUrl, @advisories, @arrivalTime, @language, @itemCategories
+    
+    SET @bookingId = AttributeValue("Record ID")
+    SET @invoiceUrl = AttributeValue("Invoice Url")
+    SET @advisories = AttributeValue("Advisories")
+    SET @arrivalTime = AttributeValue("Arrival Time")
+    SET @language = AttributeValue("Language")
+    SET @itemCategories = AttributeValue("Item Categories")
+
+
+    /* --- Calculs et formatage des dates --- */
+    VAR @arrivalDay, @arrivalDate, @formattedArrivalTime
+    IF NOT Empty(@arrivalTime) THEN
+        SET @arrivalDay = FormatDate(@arrivalTime, "dddd",,"fr-CA")
+        SET @arrivalDate = FormatDate(@arrivalTime, "MMMM d, yyyy",,"fr-CA")
+        SET @formattedArrivalTime = FormatDate(@arrivalTime, "h:mm tt")
+    ENDIF
+
+
+    /* --- Recherche des guests (Guests) liés à ce Booking --- */
+    VAR @guestRowset, @guestCount
+    SET @guestRowset = LookupRows("Guest__c_Salesforce", "reservation__c", @bookingId)
+    SET @guestCount = RowCount(@guestRowset)
+
+]%%
+
+<div class="mj-column-per-100 mj-outlook-group-fix component-wrapper" style="font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:100%;">
+    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+        <tr>
+            <td style="background-color:#F0E8DB;vertical-align:top;padding-top:18px;padding-right:18px;padding-bottom:12px;padding-left:18px;">
+                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+                    <tr>
+                        <td align="left" class="kl-text" style="font-size:0px;padding:0px;word-break:break-word;">
+                            <div style="font-family:'Fustat', Helvetica, Arial, sans-serif;font-size:14px;font-style:normal;font-weight:400;letter-spacing:0px;line-height:1.3;text-align:left;color:#151D24;">
+                                <p style="padding-bottom:0; text-align:center">
+                                    <span style="color: rgb(21, 29, 36); font-size: 24px; font-family: Fustat, Helvetica, Arial, sans-serif; font-weight: 400; font-style: normal;">
+                                        <strong>
+                                        %%[ IF @guestCount > 1 THEN ]%%
+                                            YOUR ELECTRONIC TICKETS
+                                        %%[ ELSE ]%%
+                                            YOUR ELECTRONIC TICKET
+                                        %%[ ENDIF ]%%
+                                        </strong>
+                                    </span>
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+<div class="mj-column-per-100 mj-outlook-group-fix component-wrapper" style="font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:100%;">
+    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+        <tr>
+            <td style="vertical-align:top;padding:0px;">
+                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+                    <tr>
+                        <td style="color:#151D24;font-family:'Fustat', Helvetica, Arial, sans-serif;font-size:14px;line-height:1.3;">
+                            <div style="text-align: center; font-weight: bold;">
+                                See you %%=v(@arrivalDay)=%%, %%=v(@arrivalDate)=%% at %%=v(@formattedArrivalTime)=%%
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+%%[ IF NOT Empty(@advisories) THEN ]%%
+<div class="mj-column-per-100 mj-outlook-group-fix component-wrapper" style="font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:100%;">
+    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+        <tr>
+            <td style="vertical-align:top;padding-top:9px;padding-right:18px;padding-bottom:9px;padding-left:18px;">
+                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+                    <tr>
+                        <td align="left" class="kl-text" style="background:#374B41;font-size:0px;padding:12px 24px;word-break:break-word;">
+                            <div style="font-family:'Fustat', Helvetica, Arial, sans-serif;font-size:14px;font-style:normal;font-weight:400;letter-spacing:0px;line-height:1.3;text-align:left;color:#151D24;">
+                                <div style="text-align: center; letter-spacing: 1px;">
+                                    <span style="color: rgb(240, 232, 219);"><strong>PLEASE BE ADVISED THAT %%=Uppercase(Replace(Replace(@advisories,"']",""),"['",""))=%%</strong></span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+%%[ ENDIF ]%%
+<div class="mj-column-per-100 mj-outlook-group-fix component-wrapper" style="font-size:0px;text-align:left;direction:ltr;vertical-align:top;width:100%;">
+    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+        <tr>
+            <td style="vertical-align:top;padding:0px;">
+                <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+                    <tr>
+                        <td style="color:#151D24;font-family:'Fustat', Helvetica, Arial, sans-serif;font-size:14px;line-height:1.3;">
+                            <div style="margin: 20px; border: 1px solid #151D24;">
+                            %%[ /* --- Début de la boucle sur les guests --- */ 
+                                FOR @j = 1 TO @guestCount DO 
+                                    SET @guestRow = Row(@guestRowset, @j)
+                                    SET @guestId = Field(@guestRow, "Id")
+                                    SET @guestName = Field(@guestRow, "guestName__c")
+                                    SET @qrCodeUrl = Field(@guestRow, "qrCodeUrl__c")
+                                    SET @qrCode = Field(@guestRow, "qrCode__c")
+                            ]%%
+                                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                                    <tr>
+                                        <td style="width: 70%; vertical-align: middle; padding: 16px;">
+                                            <h3 style="margin-bottom: 0px;">%%=v(@guestName)=%%</h3>
+                                            <ul style="font-size: 16px; margin: 0; padding: 20px;">
+                                            %%[ /* --- Début de la boucle sur les items du guest --- */
+                                                SET @itemRowset = LookupRows("Item__c_Salesforce", "guest__c", @guestId, "Booking_Number__c", @bookingId)
+                                                IF RowCount(@itemRowset) > 0 THEN
+                                                    FOR @k = 1 TO RowCount(@itemRowset) DO
+                                                        SET @itemRow = Row(@itemRowset, @k)
+                                                        VAR @title, @startTime, @confirmationCode
+                                                        
+                                                        /* Logique conditionnelle pour le titre */
+                                                        IF @language == 'fr' THEN
+                                                            SET @title = Field(@itemRow, "Name_Fr__c")
+                                                        ELSE
+                                                            SET @title = Field(@itemRow, "Name_En__c")
+                                                        ENDIF
+
+                                                        SET @startTime = Field(@itemRow, "startTime__c")
+                                                        SET @confirmationCode = Field(@itemRow, "confirmationCode__c")
+                                            ]%%
+                                                <li>
+                                                    %%=v(@title)=%%
+                                                    %%=v(@startTime)=%%
+                                                    %%[ IF NOT Empty(@confirmationCode) THEN ]%%
+                                                    <ul style="margin-left: 5px;">
+                                                        <li style="font-size: 16px;">
+                                                            Code de confirmation : %%=v(@confirmationCode)=%%
+                                                        </li>
+                                                    </ul>
+                                                    %%[ ENDIF ]%%
+                                                </li>
+                                            %%[ 
+                                                    NEXT @k
+                                                ENDIF 
+                                            /* --- Fin de la boucle sur les items --- */
+                                            ]%%
+                                            </ul>
+                                        </td>
+                                        <td style="width: 30%; text-align: center; padding: 16px; vertical-align: middle;">
+                                            <a href="%%=RedirectTo(@qrCodeUrl)=%%" style="color:#151D24; text-decoration:none" target="_blank">
+                                                <img alt="QR Code for %%=v(@guestName)=%%" src="%%=v(@qrCodeUrl)=%%" width="150px">
+                                            </a>
+                                            <a href="%%=RedirectTo(@qrCodeUrl)=%%" style="color:#151D24; text-decoration:underline; display:block; margin-top:10px; font-size:14px" target="_blank">
+                                                %%=v(@qrCode)=%%
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            %%[ NEXT @j /* --- Fin de la boucle sur les guests --- */]%%
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
